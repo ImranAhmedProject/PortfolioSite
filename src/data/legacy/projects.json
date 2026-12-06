@@ -2,7 +2,7 @@
   {
     "id": "rupsha",
     "mark": "RJF",
-    "url": "https://rupshajf.vercel.app",
+    "url": "https://organization.imrantech.cyou",
     "cats": [
       "web"
     ],
@@ -11,8 +11,8 @@
       "en": "Rupsha Jonokollan Foundation"
     },
     "cat": {
-      "bn": "ফাউন্ডেশন / সংগঠন",
-      "en": "Foundation / Organization"
+      "bn": "সংগঠন",
+      "en": "Organization"
     },
     "desc": {
       "bn": "রূপসা জনকল্যাণ ফাউন্ডেশন ও এর সাংগঠনিক উদ্যোগগুলোর প্রতিনিধিত্বকারী একটি ডিজিটাল প্ল্যাটফর্ম।",
@@ -22,7 +22,7 @@
   {
     "id": "quranbangla",
     "mark": "QB",
-    "url": "https://quranbangla.vercel.app",
+    "url": "https://quran.imrantech.cyou",
     "cats": [
       "islamic",
       "edu",
@@ -33,8 +33,8 @@
       "en": "Quran Bangla"
     },
     "cat": {
-      "bn": "ইসলামিক / শিক্ষামূলক প্ল্যাটফর্ম",
-      "en": "Islamic / Educational Platform"
+      "bn": "ইসলামিক শিক্ষা",
+      "en": "Islamic Education"
     },
     "desc": {
       "bn": "কুরআনের রিসোর্স সহজলভ্য করার লক্ষ্যে তৈরি বাংলা কুরআন-কেন্দ্রিক একটি ডিজিটাল প্ল্যাটফর্ম।",
@@ -44,7 +44,7 @@
   {
     "id": "tvcedit",
     "mark": "{ }",
-    "url": "https://tvcedit.vercel.app",
+    "url": "https://code.imrantech.cyou",
     "cats": [
       "dev",
       "web"
@@ -65,7 +65,7 @@
   {
     "id": "tvsites",
     "mark": "TVS",
-    "url": "https://tvsites.vercel.app",
+    "url": "https://web.imrantech.cyou",
     "cats": [
       "web"
     ],
@@ -85,7 +85,7 @@
   {
     "id": "tvcourse",
     "mark": "TVC",
-    "url": "https://tvcourse.vercel.app",
+    "url": "https://course.imrantech.cyou",
     "cats": [
       "edu",
       "web"
@@ -95,8 +95,8 @@
       "en": "Tech Verse Course"
     },
     "cat": {
-      "bn": "শিক্ষা / অনলাইন লার্নিং",
-      "en": "Education / Online Learning"
+      "bn": "শিক্ষা",
+      "en": "Education"
     },
     "desc": {
       "bn": "অনলাইন লার্নিং ও কোর্সের জন্য একটি শিক্ষামূলক প্ল্যাটফর্ম।",
@@ -106,7 +106,7 @@
   {
     "id": "tvexam",
     "mark": "TVE",
-    "url": "https://tvexam.vercel.app",
+    "url": "https://exam.imrantech.cyou",
     "cats": [
       "edu",
       "web"
@@ -116,8 +116,8 @@
       "en": "Tech Verse Exam"
     },
     "cat": {
-      "bn": "শিক্ষা / পরীক্ষা",
-      "en": "Education / Examination"
+      "bn": "পরীক্ষা",
+      "en": "Examination"
     },
     "desc": {
       "bn": "ডিজিটাল পরীক্ষা ও একাডেমিক মূল্যায়নের একটি প্ল্যাটফর্ম।",
@@ -126,8 +126,8 @@
   },
   {
     "id": "buyzen",
-    "mark": "BZ",
-    "url": "https://buyzenshop.vercel.app",
+    "mark": "BZS",
+    "url": "https://bzshop.imrantech.cyou",
     "cats": [
       "shop",
       "web"
@@ -148,7 +148,7 @@
   {
     "id": "mazeflow",
     "mark": "MF",
-    "url": "https://imran-s-project.github.io/MazeFlow/",
+    "url": "https://imranahmedproject.github.io/MazeFlow/",
     "cats": [
       "interactive"
     ],
@@ -157,8 +157,8 @@
       "en": "MazeFlow"
     },
     "cat": {
-      "bn": "ইন্টারঅ্যাক্টিভ / ওয়েব এক্সপেরিয়েন্স",
-      "en": "Interactive / Web Experience"
+      "bn": "ইন্টারঅ্যাক্টিভ ",
+      "en": "Interactive"
     },
     "desc": {
       "bn": "একটি ইন্টারঅ্যাক্টিভ ওয়েব প্রজেক্ট।",
@@ -168,7 +168,7 @@
   {
     "id": "tvqrcode",
     "mark": "QR",
-    "url": "https://tvqrcode.vercel.app",
+    "url": "https://qrcode.imrantech.cyou",
     "cats": [
       "dev",
       "web"
@@ -178,8 +178,8 @@
       "en": "Teach QR Code Generate"
     },
     "cat": {
-      "bn": "ডেভেলপার টুলস / ইউটিলিটি",
-      "en": "Developer Tools / Utility"
+      "bn": "ডেভেলপার টুলস",
+      "en": "Developer Tools"
     },
     "desc": {
       "bn": "একটি কিউআর কোড জেনারেশন টুল।",
@@ -189,7 +189,7 @@
   {
     "id": "questiongen",
     "mark": "AQ",
-    "url": "https://exammasters.vercel.app/",
+    "url": "https://paper.imrantech.cyou",
     "cats": [
       "edu",
       "web"
