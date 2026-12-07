@@ -6,6 +6,7 @@ import { PostCard } from '@/components/blog/PostCard';
 import { ProjectCard } from '@/components/projects/ProjectCard';
 import { AboutSection } from '@/components/sections/AboutSection';
 import { ContactSection } from '@/components/sections/ContactSection';
+import { DeveloperResourcesCta } from '@/components/sections/DeveloperResourcesCta';
 import { ShowcaseSection } from '@/components/sections/ShowcaseSection';
 import { COPY } from '@/data/site-data';
 import { getMessages } from '@/i18n';
@@ -68,6 +69,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         </section>
       )}
+
+      <DeveloperResourcesCta messages={m} />
 
       <ContactSection locale={locale} messages={m} settings={settings} />
     </>

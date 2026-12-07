@@ -8,7 +8,7 @@ import { Icon } from '@/components/shared/Icon';
 import { MotionToggle } from '@/components/motion/MotionToggle';
 import { ThemeSelector } from '@/components/theme/ThemeSelector';
 import { useMagnetic } from '@/hooks/useMagnetic';
-import { LOCALE_COOKIE } from '@/config/site';
+import { DEVELOPER_RESOURCES_URL, LOCALE_COOKIE } from '@/config/site';
 import { localizePath, swapLocale } from '@/i18n/locales';
 import { useLocale, useMessages } from './LocaleProvider';
 import styles from './SiteHeader.module.css';
@@ -23,6 +23,19 @@ function NavLink({ item }: { item: Item }) {
         {item.current && <motion.span layoutId="nav-pill" className={styles.pill} transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
         <span className={styles.label}>{item.label}</span>
       </Link>
+    </li>
+  );
+}
+
+/** "Developer Resources": a separate site, so a plain link that opens in a new tab. On narrower bars it shows only its icon (the name stays available to screen readers and as a tooltip) so the primary navigation is never crowded. */
+function DeveloperLink({ label, external }: { label: string; external: string }) {
+  return (
+    <li>
+      <a href={DEVELOPER_RESOURCES_URL} className={styles.devLink} target="_blank" rel="noopener noreferrer" title={label}>
+        <Icon name="code" />
+        <span className={styles.devLabel}>{label}</span>
+        <span className="sr-only">{external}</span>
+      </a>
     </li>
   );
 }
@@ -99,7 +112,10 @@ export function SiteHeader() {
 
         <nav className={styles.nav} aria-label={m.a11y.primaryNav}>
           <LayoutGroup id="primary-nav">
-            <ul>{items.map((it) => <NavLink key={it.key} item={it} />)}</ul>
+            <ul>
+              {items.map((it) => <NavLink key={it.key} item={it} />)}
+              <DeveloperLink label={m.nav.developerResources} external={m.a11y.external} />
+            </ul>
           </LayoutGroup>
         </nav>
 
@@ -140,6 +156,14 @@ export function SiteHeader() {
                 </Link>
               </li>
             ))}
+            <li>
+              <a href={DEVELOPER_RESOURCES_URL} className={`${styles.sheetLink} ${styles.sheetDev}`} target="_blank" rel="noopener noreferrer" onClick={() => setMenu(false)}>
+                <Icon name="code" />
+                <span>{m.nav.developerResources}</span>
+                <Icon name="external" className={styles.sheetExt} />
+                <span className="sr-only">{m.a11y.external}</span>
+              </a>
+            </li>
           </ul>
         </nav>
       )}

@@ -223,7 +223,7 @@ html[data-motion='off'] .heart { animation: none; }
   .footer__contact { grid-column: auto; }
 }
 @media (min-width: 62rem) {
-  .footer__grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 0.8fr) minmax(0, 0.9fr) minmax(0, 1.4fr); gap: 2rem 2.5rem; }
+  .footer__grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.75fr) minmax(0, 1.2fr) minmax(0, 1.4fr); gap: 2rem 2.5rem; } /* the Resources column is a little wider so "Developer Resources" stays on one line */
   .footer__brand { grid-column: auto; }
 }
 
@@ -326,3 +326,14 @@ dialog.palette { width: min(100% - 1.5rem, 38rem); margin-top: min(14vh, 8rem); 
 .legal { display: grid; gap: 1.5rem; }
 .legal h2 { font-size: var(--fs-2); margin-bottom: 0.4rem; }
 .legal p { color: var(--text-dim); }
+
+/* Developer Resources call-to-action (home page): a quiet secondary action between the blog and the contact form */
+.devcta { padding-block: clamp(1.5rem, 4vw, 3rem); }
+.devcta__panel { display: grid; gap: 1.1rem; align-items: center; padding: clamp(1.25rem, 3.5vw, 2rem); border: 1px solid var(--border); border-radius: var(--radius-l); background: linear-gradient(120deg, var(--accent-soft), transparent 70%), var(--glass); box-shadow: var(--shadow); }
+.devcta__icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: var(--radius-m); border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--accent); }
+.devcta__copy { display: grid; gap: 0.35rem; min-width: 0; }
+.devcta .devcta__title { font-family: var(--heading-font); font-weight: var(--heading-weight); letter-spacing: var(--heading-tracking); font-size: var(--fs-3); line-height: 1.25; margin: 0; }
+.devcta__text { color: var(--text-dim); max-width: 40rem; }
+.devcta__btn { justify-self: start; }
+.devcta__btn svg { width: 1em; height: 1em; flex: none; }
+@media (min-width: 48rem) { .devcta__panel { grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.5rem; } }

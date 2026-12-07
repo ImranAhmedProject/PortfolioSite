@@ -14,7 +14,13 @@ export const bn: Messages = {
     notFound: 'পাতাটি পাওয়া যায়নি'
   },
   a11y: { skip: 'মূল কন্টেন্টে যান', close: 'বন্ধ করুন', menu: 'মেনু', primaryNav: 'প্রধান মেনু', footerNav: 'ফুটার মেনু', external: '(নতুন ট্যাবে খুলবে)', loading: 'লোড হচ্ছে', breadcrumb: 'পথ' },
-  nav: { home: 'হোম', projects: 'প্রজেক্ট', services: 'সার্ভিস', blog: 'ব্লগ', about: 'পরিচিতি', contact: 'যোগাযোগ' },
+  nav: { home: 'হোম', projects: 'প্রজেক্ট', services: 'সার্ভিস', blog: 'ব্লগ', about: 'পরিচিতি', contact: 'যোগাযোগ', developerResources: 'ডেভেলপার রিসোর্স' },
+  devCta: {
+    eyebrow: 'ডেভেলপারদের জন্য',
+    title: 'ডেভেলপার রিসোর্স',
+    text: 'বিনামূল্যের ব্রাউজার-ভিত্তিক ডেভেলপার টুল, টেকনিক্যাল ডকুমেন্টেশন, চিটশিট ও কোড স্নিপেট — সব এক জায়গায়, আর সবকিছু আপনার ব্রাউজারেই গোপনে চলে।',
+    button: 'ডেভেলপার রিসোর্স দেখুন'
+  },
   controls: {
     language: 'ভাষা পরিবর্তন করুন',
     switchTo: 'EN',

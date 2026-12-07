@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { LogoMark } from '@/components/brand/Logo';
 import { Icon } from '@/components/shared/Icon';
 import { SocialIcon } from '@/components/shared/SocialIcon';
+import { DEVELOPER_RESOURCES_URL } from '@/config/site';
 import { FOOTER_DESC } from '@/data/site-data';
 import { fmt, type Messages } from '@/i18n';
 import { localizePath } from '@/i18n/locales';
@@ -86,6 +87,12 @@ export function SiteFooter({ locale, messages: m, settings }: { locale: Locale; 
             <nav className="footer__col" aria-labelledby="footer-resources">
               <h2 id="footer-resources">{m.footer.resources}</h2>
               <ul role="list">
+                <li>
+                  <a href={DEVELOPER_RESOURCES_URL} target="_blank" rel="noopener noreferrer">
+                    <span>{m.nav.developerResources}</span>
+                    <span className="sr-only">{m.a11y.external}</span>
+                  </a>
+                </li>
                 <li>
                   <a href={settings.resumeUrl} download>
                     <Icon name="download" />

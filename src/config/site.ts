@@ -25,6 +25,9 @@ export function resolveSiteUrl(env: Env): string {
 }
 export const SITE_URL = resolveSiteUrl(process.env);
 
+/** The separate "Developer Resources" platform (its own project and subdomain). Linked from the header, the mobile menu, the home page and the footer. */
+export const DEVELOPER_RESOURCES_URL = 'https://developer.imrantech.cyou';
+
 export const OG_LOCALE: Record<Locale, string> = { bn: 'bn_BD', en: 'en_US' };
 /** Dates are shown in the owner's time zone, on the server and in every browser alike — a date formatted in whatever zone the machine happens to use would differ between server and visitor (a hydration mismatch) and move across midnight. */
 export const SITE_TIME_ZONE = 'Asia/Dhaka';

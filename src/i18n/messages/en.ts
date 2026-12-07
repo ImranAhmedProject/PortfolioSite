@@ -13,7 +13,13 @@ export const en = {
     notFound: 'Page not found'
   },
   a11y: { skip: 'Skip to content', close: 'Close', menu: 'Menu', primaryNav: 'Primary navigation', footerNav: 'Footer navigation', external: '(opens in a new tab)', loading: 'Loading', breadcrumb: 'Breadcrumb' },
-  nav: { home: 'Home', projects: 'Projects', services: 'Services', blog: 'Blog', about: 'About', contact: 'Contact' },
+  nav: { home: 'Home', projects: 'Projects', services: 'Services', blog: 'Blog', about: 'About', contact: 'Contact', developerResources: 'Developer Resources' },
+  devCta: {
+    eyebrow: 'For developers',
+    title: 'Developer Resources',
+    text: 'Free browser-based developer tools, technical documentation, cheatsheets and code snippets — all in one place, and everything runs privately in your browser.',
+    button: 'Explore Developer Resources'
+  },
   controls: {
     language: 'Switch language',
     switchTo: 'বাং',
