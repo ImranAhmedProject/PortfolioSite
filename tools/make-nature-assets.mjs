@@ -111,8 +111,8 @@ function requireEncoders() {
 }
 
 async function loadScenes() {
-  const mod = await import(pathToFileURL(path.join(ROOT, 'js', 'data', 'scenes.js')).href);
-  return mod.SCENES;
+  const mod = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'data', 'legacy', 'scenes.json'), 'utf8'));
+  return mod;
 }
 const readJson = (file, fallback) => {
   try {

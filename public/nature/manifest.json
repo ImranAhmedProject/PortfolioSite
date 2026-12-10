@@ -1,27 +1,59 @@
 {
   "version": 1,
-  "generated": "2026-11-07T10:33:42.387Z",
+  "generated": "2026-12-10T09:48:08.674Z",
   "scenes": {
     "hero": {
-      "duration": 13.88,
+      "duration": 14.5,
       "source": {
-        "width": 1280,
-        "height": 720,
-        "fps": 23.98
+        "width": 2560,
+        "height": 1440,
+        "fps": 29.97
       },
-      "tint": "#4c4d45",
+      "tint": "#252f5c",
       "posters": {
-        "hd": "posters/hero-hd.webp"
+        "portrait": "posters/hero-portrait.webp",
+        "hd": "posters/hero-hd.webp",
+        "fhd": "posters/hero-fhd.webp"
       },
       "video": {
+        "portrait": {
+          "webm": "videos/mountains/hero-portrait.webm",
+          "mp4": "videos/mountains/hero-portrait.mp4",
+          "width": 540,
+          "height": 960,
+          "kb": {
+            "webm": 822,
+            "mp4": 1006
+          }
+        },
         "hd": {
           "webm": "videos/mountains/hero-hd.webm",
           "mp4": "videos/mountains/hero-hd.mp4",
           "width": 1280,
           "height": 720,
           "kb": {
-            "webm": 393,
-            "mp4": 1155
+            "webm": 2015,
+            "mp4": 2560
+          }
+        },
+        "fhd": {
+          "webm": "videos/mountains/hero-fhd.webm",
+          "mp4": "videos/mountains/hero-fhd.mp4",
+          "width": 1920,
+          "height": 1080,
+          "kb": {
+            "webm": 3592,
+            "mp4": 5374
+          }
+        },
+        "qhd": {
+          "webm": "videos/mountains/hero-qhd.webm",
+          "mp4": "videos/mountains/hero-qhd.mp4",
+          "width": 2560,
+          "height": 1440,
+          "kb": {
+            "webm": 5503,
+            "mp4": 11316
           }
         }
       },
