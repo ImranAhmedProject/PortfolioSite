@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-10T09:48:08.674Z",
+  "generated": "2026-12-10T10:19:29.754Z",
   "scenes": {
     "hero": {
       "duration": 14.5,
@@ -67,25 +67,47 @@
       }
     },
     "valley": {
-      "duration": 14.5,
+      "duration": 7.54,
       "source": {
-        "width": 1280,
-        "height": 720,
+        "width": 1920,
+        "height": 1080,
         "fps": 23.98
       },
-      "tint": "#5e6f59",
+      "tint": "#5d371e",
       "posters": {
-        "hd": "posters/valley-hd.webp"
+        "portrait": "posters/valley-portrait.webp",
+        "hd": "posters/valley-hd.webp",
+        "fhd": "posters/valley-fhd.webp"
       },
       "video": {
+        "portrait": {
+          "webm": "videos/mountains/valley-portrait.webm",
+          "mp4": "videos/mountains/valley-portrait.mp4",
+          "width": 540,
+          "height": 960,
+          "kb": {
+            "webm": 1086,
+            "mp4": 1221
+          }
+        },
         "hd": {
           "webm": "videos/mountains/valley-hd.webm",
           "mp4": "videos/mountains/valley-hd.mp4",
           "width": 1280,
           "height": 720,
           "kb": {
-            "webm": 2154,
-            "mp4": 3328
+            "webm": 2133,
+            "mp4": 2519
+          }
+        },
+        "fhd": {
+          "webm": "videos/mountains/valley-fhd.webm",
+          "mp4": "videos/mountains/valley-fhd.mp4",
+          "width": 1920,
+          "height": 1080,
+          "kb": {
+            "webm": 3340,
+            "mp4": 5287
           }
         }
       },
