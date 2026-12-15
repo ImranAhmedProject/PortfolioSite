@@ -1,14 +1,18 @@
 /* ═════════════ Public site: brand, layout, hero, projects, blog, contact, footer, search ═════════════ */
 
-/* ── brand mark ── */
-.logo .logo__star { stroke: var(--accent); stroke-width: 2.1; transform-box: fill-box; transform-origin: center; transition: transform 0.6s var(--ease); }
-.logo .logo__mono { stroke: var(--text); stroke-width: 3; }
-.logo--draw path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: logo-draw 0.95s var(--ease-in-out) forwards; }
+/* ── brand mark ── (stroke widths are in the units of the mark's 1553-wide viewBox, see components/brand/Logo.tsx) */
+.logo .logo__star { stroke: var(--accent); stroke-width: 50; transform-box: fill-box; transform-origin: center; transition: transform 0.6s var(--ease); }
+.logo .logo__disc { fill: var(--logo-disc); }
+.logo .logo__ia { fill: var(--logo-ia); }
+/* reveal: star and bulb are drawn as strokes, then the filled parts fade in */
+.logo--draw .logo__star, .logo--draw .logo__trace { stroke-dasharray: 1; stroke-dashoffset: 1; animation: logo-draw 0.95s var(--ease-in-out) forwards; }
 .logo--draw .logo__star--2 { animation-delay: 0.14s; }
-.logo--draw .logo__i { animation-delay: 0.62s; animation-duration: 0.45s; }
-.logo--draw .logo__a { animation-delay: 0.78s; animation-duration: 0.6s; }
-.logo--draw .logo__bar { animation-delay: 1.1s; animation-duration: 0.3s; }
+.logo--draw .logo__trace { animation-delay: 0.45s; animation-duration: 0.7s; }
+.logo--draw .logo__part { animation: logo-fade 0.45s var(--ease) 0.9s both; }
+.logo--draw .logo__disc { animation: logo-fade 0.5s var(--ease) 0.5s both; }
+.logo--draw .logo__ia { animation-delay: 0.65s; }
 @keyframes logo-draw { to { stroke-dashoffset: 0; } }
+@keyframes logo-fade { from { opacity: 0; } }
 
 /* ── page chrome ── */
 .progress { position: fixed; inset: 0 0 auto; z-index: var(--z-progress); height: 2px; transform-origin: left; transform: scaleX(var(--p, 0)); background: var(--gradient); pointer-events: none; }

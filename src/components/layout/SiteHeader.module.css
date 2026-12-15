@@ -70,8 +70,8 @@ html[lang='bn'] .wordmark { letter-spacing: 0; font-family: var(--font-body); fo
 .sheet ul { list-style: none; padding: 0; display: grid; gap: 0.15rem; }
 .sheetLink { display: flex; align-items: center; min-height: 3rem; padding: 0.5rem 1rem; border-radius: var(--radius-m); font-weight: 600; font-size: 1.05rem; color: var(--text-dim); }
 .sheetLink:hover, .sheetLink[aria-current='page'] { color: var(--text); background: var(--accent-soft); }
-/* Narrow phones (< 376 px): the five header buttons need ~215 px, so the logo stands in for the written name (the link keeps its aria-label). Without this the menu button is clipped at 360 px and off-screen at 320 px, which would hide the mobile menu — and the new Developer Resources link in it — completely. */
-@media (max-width: 23.5rem) {
+/* Phones (< 464 px): the five header buttons need ~215 px and the written name another ~115 px, so on a phone the logo stands in for the written name (the link keeps its aria-label). Without this the menu button is clipped at 360 px and off-screen at 320 px, which would hide the mobile menu — and the new Developer Resources link in it — completely. The limit used to be 376 px; between 376 and 460 px the row still did not fit, and because the logo is the only item that may shrink it was squeezed to nothing (0 px at 380–393 px in English, i.e. most iPhones). */
+@media (max-width: 29rem) {
   .wordmark { display: none; }
 }
 .sheetDev { gap: 0.65rem; color: var(--accent); }
