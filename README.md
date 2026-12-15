@@ -5,6 +5,8 @@ A complete rebuild of the original vanilla-JS portfolio: same identity, same **t
 
 > **Status.** `npm run check` (type-check + ESLint + 263 tests) passes and the production build compiles. [Verification](#verification) says exactly what was run, how, and what could not be run in the sandbox where the latest repair pass was done.
 > **Still to do on your side:** deploy the Firestore indexes (`firebase deploy --only firestore:indexes`), run `npm run build` and `npm run rules:test` once in Codespaces, and click through the admin once against your live Firebase project. Details: [docs/REPAIR_REPORT.md](docs/REPAIR_REPORT.md).
+>
+> [![Architecture diagram of imranahmedproject/portfoliosite](https://gitdiagram.com/imranahmedproject/portfoliosite/diagram.png)](https://gitdiagram.com/imranahmedproject/portfoliosite?utm_source=readme&utm_medium=picture)
 
 ## Quick start
 ```bash
