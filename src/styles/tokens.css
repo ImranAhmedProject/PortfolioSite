@@ -36,6 +36,9 @@
 
   /* semantic status colours (theme overrides keep AA contrast) */
   --success: #34d399; --warning: #fbbf24; --danger: #f87171; --info: #60a5fa;
+
+  /* brand mark: the original colours of its "IA" and inner disc (a light theme overrides them to stay readable) */
+  --logo-ia: #bbdefb; --logo-disc: #030812;
 }
 
 /* ───────── 01 · Obsidian Circuit — charcoal, electric cyan, teal ───────── */
@@ -90,6 +93,7 @@
   --veil-rgb: 244, 247, 251; --veil-boost: 1.9; --theme-color: #f3f6fa;
   --heading-font: var(--font-display); --heading-weight: 600; --heading-tracking: -0.03em;
   --success: #047857; --warning: #b45309; --danger: #b91c1c; --info: #1d4ed8;
+  --logo-ia: var(--text); --logo-disc: transparent;
 }
 
 /* ───────── 04 · Terminal Forge — graphite, acid lime, green ───────── */
