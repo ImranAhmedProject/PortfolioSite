@@ -5,8 +5,6 @@ A complete rebuild of the original vanilla-JS portfolio: same identity, same **t
 
 > **Status.** `npm run check` (type-check + ESLint + 263 tests) passes and the production build compiles. [Verification](#verification) says exactly what was run, how, and what could not be run in the sandbox where the latest repair pass was done.
 > **Still to do on your side:** deploy the Firestore indexes (`firebase deploy --only firestore:indexes`), run `npm run build` and `npm run rules:test` once in Codespaces, and click through the admin once against your live Firebase project. Details: [docs/REPAIR_REPORT.md](docs/REPAIR_REPORT.md).
->
-> [![Architecture diagram of imranahmedproject/portfoliosite](https://gitdiagram.com/imranahmedproject/portfoliosite/diagram.png)](https://gitdiagram.com/imranahmedproject/portfoliosite?utm_source=readme&utm_medium=picture)
 
 ## Quick start
 ```bash
@@ -64,7 +62,7 @@ Images uploaded in the Admin Panel (media library, post covers, the editor, proj
 ## What you get
 | Area | What it does | Where |
 |---|---|---|
-| **Brand** | New logo: eight-pointed star (the original symbol) around an "IA" monogram; SVG mark, favicon, Apple/PWA icons, OG card | `src/components/brand`, `public/logo`, `src/app/icon.svg`, `tools/make-brand-assets.mjs` |
+| **Brand** | Logo: eight-pointed star (the original symbol) around a light bulb, gears and the "IA" monogram; SVG mark, favicon, Apple/PWA icons, OG card. Master file: `public/logo/IA_logo_final.svg`; after changing it run `node tools/make-brand-assets.mjs` and update the inline mark in `src/components/brand/Logo.tsx` | `src/components/brand`, `public/logo`, `src/app/icon.svg`, `tools/make-brand-assets.mjs` |
 | **5 themes** | Obsidian Circuit · Aurora Matrix · Arctic Studio (light) · Terminal Forge · Ember Creative. One token file re-skins everything incl. admin; no flash on load; WCAG-AA contrast is **tested** | `src/styles/tokens.css`, `src/components/theme`, `tests/themes.test.ts` |
 | **Intro** | Logo draws itself, name rises, light beam, progress bar driven by real readiness signals; once per session; skipped for reduced motion; skippable; hard 3.2 s ceiling | `src/components/layout/IntroLoader*` |
 | **Header** | Glass capsule that condenses on scroll, sliding active pill, scroll-linked gradient edge, magnetic links (desktop), language switch, theme picker, motion pause/play, search (Ctrl/⌘K), mobile sheet | `src/components/layout/SiteHeader*` |
