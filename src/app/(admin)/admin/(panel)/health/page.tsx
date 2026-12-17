@@ -1,19 +1,12 @@
 'use client';
 import { useState } from 'react';
-import { getAuthClient } from '@/lib/firebase/client';
+import { call } from '@/features/admin/api';
+import { Automation } from '@/features/admin/Automation';
 
 const API = process.env.NEXT_PUBLIC_AI_API_URL;
 type Audit = { pages: number; issues: { page: string; problem: string }[]; report: string };
-type Img = { width: number; height: number; bytes: number; webpBytes: number; webp: string; thumb: string };
+type Img = { width: number; height: number; bytes: number; webpBytes: number; webp: string; avif: string; thumb: string };
 const kb = (n: number) => `${Math.round(n / 1024)} KB`;
-
-async function call<T>(path: string, body?: BodyInit, type = 'application/json'): Promise<T> {
-  const token = await getAuthClient().currentUser?.getIdToken();
-  const r = await fetch(`${API}/api/admin/${path}`, { method: 'POST', headers: { 'Content-Type': type, Authorization: `Bearer ${token ?? ''}` }, body, signal: AbortSignal.timeout(120000) });
-  const d = await r.json();
-  if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'অনুরোধটি গ্রহণ হয়নি।');
-  return d as T;
-}
 
 export default function HealthPage() {
   const [audit, setAudit] = useState<Audit>();
@@ -52,9 +45,11 @@ export default function HealthPage() {
         <p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`data:image/webp;base64,${img.thumb}`} alt="অপটিমাইজ করা ছবির প্রিভিউ" style={{ display: 'block', maxWidth: 200 }} />
-          {img.width}×{img.height}, {kb(img.bytes)} থেকে {kb(img.webpBytes)}। <a download="optimized.webp" href={`data:image/webp;base64,${img.webp}`}>ডাউনলোড</a>
+          {img.width}×{img.height}, {kb(img.bytes)} থেকে {kb(img.webpBytes)}। <a download="optimized.webp" href={`data:image/webp;base64,${img.webp}`}>WebP ডাউনলোড</a> {img.avif && <a download="optimized.avif" href={`data:image/avif;base64,${img.avif}`}>AVIF ডাউনলোড</a>}
         </p>
       )}
+
+      <Automation />
 
       <h2>Admin সহকারী</h2>
       <textarea style={box} rows={3} maxLength={1000} value={question} placeholder="যেমন: কোন সমস্যাগুলো আগে ঠিক করব?" onChange={(e) => setQuestion(e.target.value)} />

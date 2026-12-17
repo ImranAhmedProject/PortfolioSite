@@ -1,6 +1,6 @@
-name: Weekly site report
+name: Daily site report
 on:
-  schedule: [{ cron: '0 3 * * 1' }]
+  schedule: [{ cron: '0 3 * * *' }]
   workflow_dispatch:
 jobs:
   report:

@@ -1,4 +1,5 @@
 'use client';
+import { AiAssist } from './AiAssist';
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -22,6 +23,7 @@ const NAV: NavItem[] = [
   { href: '/admin/tags', icon: 'tag', en: 'Tags', bn: 'ট্যাগ' },
   { href: '/admin/messages', icon: 'inbox', en: 'Messages', bn: 'বার্তা' },
   { href: '/admin/seo', icon: 'globe', en: 'SEO', bn: 'এসইও' },
+  { href: '/admin/insights', icon: 'chart', en: 'Insights', bn: 'ইনসাইট' },
   { href: '/admin/ai', icon: 'globe', en: 'AI Assistant', bn: 'এআই সহকারী' },
   { href: '/admin/health', icon: 'chart', en: 'Site Health', bn: 'সাইট হেলথ' },
   { href: '/admin/settings', icon: 'settings', en: 'Website settings', bn: 'ওয়েবসাইট সেটিংস' },
@@ -115,7 +117,7 @@ function Shell({ children }: { children: ReactNode }) {
             <button type="button" className="btn btn--sm btn--ghost" onClick={() => void signOut()}><Icon name="logout" />{L('Sign out', 'সাইন আউট')}</button>
           </div>
         </header>
-        <main id="adm-main" className="adm-main" tabIndex={-1}>{children}</main>
+        <main id="adm-main" className="adm-main" tabIndex={-1}>{children}<AiAssist /></main>
       </div>
     </div>
   );

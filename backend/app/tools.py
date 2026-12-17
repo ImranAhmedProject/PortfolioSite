@@ -3,7 +3,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlparse
 import httpx
 from fastapi import APIRouter, Header, HTTPException, Request
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError, features
 from pydantic import BaseModel, Field
 from .main import SITE, ask_ai, limit, pick, public_index, require_admin
 
@@ -86,6 +86,11 @@ def optimize(raw: bytes) -> dict:
         im = im.convert("RGBA" if im.has_transparency_data else "RGB")
     except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
         raise HTTPException(415, "Only still JPEG, PNG or WebP images")
+    avif = ""
+    if features.check("avif"):
+        out = io.BytesIO()
+        im.save(out, "AVIF", quality=60)
+        avif = base64.b64encode(out.getvalue()).decode()
     def webp(img):
         out = io.BytesIO()
         img.save(out, "WEBP", quality=82)
@@ -93,7 +98,7 @@ def optimize(raw: bytes) -> dict:
     thumb = im.copy()
     thumb.thumbnail((400, 400))
     big = webp(im)
-    return {"format": kind, "width": im.width, "height": im.height, "bytes": len(raw), "webpBytes": len(big), "sha256": hashlib.sha256(raw).hexdigest(), "webp": base64.b64encode(big).decode(), "thumb": base64.b64encode(webp(thumb)).decode()}
+    return {"format": kind, "width": im.width, "height": im.height, "bytes": len(raw), "webpBytes": len(big), "sha256": hashlib.sha256(raw).hexdigest(), "webp": base64.b64encode(big).decode(), "avif": avif, "thumb": base64.b64encode(webp(thumb)).decode()}
 
 @router.post("/audit")
 async def run_audit(authorization: str = Header("")):
