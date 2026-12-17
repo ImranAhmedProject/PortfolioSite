@@ -1,11 +1,13 @@
 'use client';
 import { useState } from 'react';
 import { call } from '@/features/admin/api';
+import { uploadImage } from '@/features/admin/media';
+import { getAuthClient } from '@/lib/firebase/client';
 import { Automation } from '@/features/admin/Automation';
 
 const API = process.env.NEXT_PUBLIC_AI_API_URL;
 type Audit = { pages: number; issues: { page: string; problem: string }[]; report: string };
-type Img = { width: number; height: number; bytes: number; webpBytes: number; webp: string; avif: string; thumb: string };
+type Img = { name: string; width: number; height: number; bytes: number; webpBytes: number; webp: string; avif: string; thumb: string };
 const kb = (n: number) => `${Math.round(n / 1024)} KB`;
 
 export default function HealthPage() {
@@ -40,12 +42,19 @@ export default function HealthPage() {
       )}
 
       <h2>ছবি অপটিমাইজ (WebP)</h2>
-      <input style={box} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} aria-label="ছবি বাছুন" onChange={(e) => { const f = e.target.files?.[0]; if (f) void run(async () => setImg(await call<Img>('image', f, f.type))); }} />
+      <input style={box} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} aria-label="ছবি বাছুন" onChange={(e) => { const f = e.target.files?.[0]; if (f) void run(async () => setImg({ ...(await call<Img>('image', f, f.type)), name: f.name.replace(/\.\w+$/, '') })); }} />
       {img && (
         <p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`data:image/webp;base64,${img.thumb}`} alt="অপটিমাইজ করা ছবির প্রিভিউ" style={{ display: 'block', maxWidth: 200 }} />
-          {img.width}×{img.height}, {kb(img.bytes)} থেকে {kb(img.webpBytes)}। <a download="optimized.webp" href={`data:image/webp;base64,${img.webp}`}>WebP ডাউনলোড</a> {img.avif && <a download="optimized.avif" href={`data:image/avif;base64,${img.avif}`}>AVIF ডাউনলোড</a>}
+          {img.width}×{img.height}, {kb(img.bytes)} থেকে {kb(img.webpBytes)}। <a download="optimized.webp" href={`data:image/webp;base64,${img.webp}`}>WebP ডাউনলোড</a> {img.avif && <a download="optimized.avif" href={`data:image/avif;base64,${img.avif}`}>AVIF ডাউনলোড</a>}{' '}
+          <button style={box} disabled={busy} onClick={() => run(async () => {
+            const uid = getAuthClient().currentUser?.uid;
+            if (!uid) throw new Error('আবার লগইন করুন।');
+            const blob = await (await fetch(`data:image/webp;base64,${img.webp}`)).blob();
+            await uploadImage(new File([blob], `${img.name}.webp`, { type: 'image/webp' }), uid);
+            setNote('Media Library-তে সেভ হয়েছে।');
+          })}>Media Library-তে সেভ</button>
         </p>
       )}
 

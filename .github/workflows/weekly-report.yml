@@ -12,7 +12,13 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install -r backend/requirements.txt
       - run: set -o pipefail; cd backend && python -m app.report | tee ../report.md
-        env: { SITE_URL: '${{ vars.SITE_URL }}' }
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          REPORT_TO: ${{ secrets.REPORT_TO }}
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: site-report, path: report.md }

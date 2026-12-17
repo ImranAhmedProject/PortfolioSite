@@ -1,4 +1,4 @@
-import asyncio, base64, hashlib, io, re
+import asyncio, base64, hashlib, io, ipaddress, re
 from html.parser import HTMLParser
 from urllib.parse import urlparse
 import httpx
@@ -15,6 +15,7 @@ class Page(HTMLParser):
     def __init__(self, html: str):
         super().__init__()
         self.title, self.desc, self.canonical, self.h1, self.no_alt, self.links, self.images, self._t = "", "", "", 0, 0, set(), set(), False
+        self.external: set[str] = set()
         self.feed(html)
 
     def handle_starttag(self, tag, attrs):
@@ -25,6 +26,7 @@ class Page(HTMLParser):
         elif tag == "link" and a.get("rel") == "canonical": self.canonical = a.get("href", "")
         elif tag == "h1": self.h1 += 1
         elif tag == "a" and local(a.get("href", "")): self.links.add(a["href"].split("#")[0])
+        elif tag == "a" and a.get("href", "").startswith("http"): self.external.add(a["href"])
         elif tag == "img":
             if "alt" not in a: self.no_alt += 1
             if local(a.get("src", "")): self.images.add(a["src"])
@@ -35,9 +37,20 @@ class Page(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "title": self._t = False
 
+async def check_external(url: str) -> str:
+    """'' when fine or not checkable. Only public addresses are contacted; redirects are not followed."""
+    try:
+        found = await asyncio.get_running_loop().getaddrinfo(urlparse(url).hostname, None)
+        if not all(ipaddress.ip_address(a[4][0]).is_global for a in found): return ""
+        async with httpx.AsyncClient(timeout=8) as c:
+            r = await c.head(url)
+        return f"returns {r.status_code}" if r.status_code in (404, 410) else ""
+    except (OSError, ValueError, httpx.HTTPError):
+        return "is unreachable"
+
 async def audit() -> dict:
     """Checks only this site: sitemap pages plus their local links and images."""
-    issues, seen, found = [], {}, {}
+    issues, seen, found, external = [], {}, {}, {}
     gate = asyncio.Semaphore(4)
     async with httpx.AsyncClient(base_url=SITE, timeout=15, follow_redirects=True) as c:
         async def get(path):
@@ -65,12 +78,17 @@ async def audit() -> dict:
             for label, value in (("title", p.title), ("description", p.desc)):
                 if value and (label, path[:3], value) in seen: add(f"Duplicate {label} with {seen[(label, path[:3], value)]}")
                 seen.setdefault((label, path[:3], value), path)
+            for u in p.external:
+                if not u.startswith(SITE): external.setdefault(u, path)
             for u in p.links | p.images:
                 if u not in paths: found.setdefault(u, path)
         extra = list(found)[:60]
         for u, r in zip(extra, await asyncio.gather(*map(get, extra))):
             if r is None or r.status_code >= 400:
                 issues.append({"page": found[u], "problem": f"HTTP: broken link or image {u}"})
+    outside = list(external)[:30]
+    for u, problem in zip(outside, await asyncio.gather(*map(check_external, outside))):
+        if problem: issues.append({"page": external[u], "problem": f"External link {problem}: {u}"})
     return {"pages": len(paths), "issues": issues}
 
 def markdown(data: dict) -> str:

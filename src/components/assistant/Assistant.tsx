@@ -13,7 +13,7 @@ export function Assistant({ locale }: { locale: 'bn' | 'en' }) {
   const [busy, setBusy] = useState(false);
   if (!API) return null;
   const bn = lang === 'bn';
-  const chips = bn ? ['প্রজেক্টগুলো দেখাও', 'কী কী সার্ভিস আছে?', 'নতুন আর্টিকেল', 'যোগাযোগ করব কীভাবে?'] : ['Show projects', 'What services?', 'Latest articles', 'How to contact?'];
+  const chips = bn ? ['প্রজেক্ট দেখাও', 'কী কী সার্ভিস আছে?', 'নতুন আর্টিকেল', 'যোগাযোগ করব কীভাবে?'] : ['Show projects', 'What services?', 'Latest articles', 'How to contact?'];
 
   async function send(message: string) {
     if (!message.trim() || busy) return;
@@ -21,7 +21,7 @@ export function Assistant({ locale }: { locale: 'bn' | 'en' }) {
     setText('');
     setBusy(true);
     try {
-      const r = await fetch(`${API}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message, locale: lang, path: location.pathname }), signal: AbortSignal.timeout(60000) });
+      const r = await fetch(`${API}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message, locale: lang, path: location.pathname, history: log.filter((m) => m.me).slice(-4).map((m) => m.text) }), signal: AbortSignal.timeout(60000) });
       if (!r.ok) throw new Error();
       const d = (await r.json()) as { answer: string; links: Msg['links'] };
       setLog((l) => [...l, { text: d.answer, links: d.links }]);
