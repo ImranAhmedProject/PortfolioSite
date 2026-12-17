@@ -1,4 +1,4 @@
-import asyncio, os, re, time
+import asyncio, json, logging, os, re, time
 from html.parser import HTMLParser
 from collections import defaultdict, deque
 from typing import Annotated, Literal
@@ -13,6 +13,21 @@ app = FastAPI(title="Portfolio AI API")
 app.add_middleware(CORSMiddleware, allow_origins=env("ALLOWED_ORIGINS", SITE).split(","), allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
 hits: dict[str, deque] = defaultdict(deque)
 cache = {"at": 0.0, "items": []}
+logging.basicConfig(level=logging.INFO, format="%(message)s")
+log = logging.getLogger("api")
+for noisy in ("httpx", "httpcore"): logging.getLogger(noisy).setLevel(logging.WARNING)  # their INFO lines carry full URLs
+
+@app.middleware("http")
+async def access_log(request: Request, call_next):
+    """One JSON line per request: path only, never query, headers or body."""
+    start = time.time()
+    try:
+        response = await call_next(request)
+    except Exception as e:
+        log.error(json.dumps({"path": request.url.path, "error": type(e).__name__}))
+        raise
+    log.info(json.dumps({"path": request.url.path, "status": response.status_code, "ms": round((time.time() - start) * 1000)}))
+    return response
 
 def limit(key: str, n: int, window: int):
     q, now = hits[key], time.time()
@@ -23,17 +38,33 @@ def limit(key: str, n: int, window: int):
 def ai_ready() -> bool:
     return bool(env("AI_BASE_URL") and env("AI_MODEL"))
 
-async def ask_ai(system: str, user: str) -> str | None:
+usage = {"day": "", "calls": 0, "failed": 0, "tokens": 0}
+
+def track(ok: bool, tokens: int = 0):
+    """Per-day counters, kept in memory (they reset when the server restarts)."""
+    today = time.strftime("%Y-%m-%d")
+    if usage["day"] != today: usage.update(day=today, calls=0, failed=0, tokens=0)
+    usage["calls"] += 1
+    usage["failed"] += not ok
+    usage["tokens"] += tokens
+
+async def ask_ai(system: str, user: str, image: str = "") -> str | None:
     """Any OpenAI-compatible provider (OpenAI, Groq, Gemini, OpenRouter, Ollama)."""
     if not ai_ready(): return None
     limit("ai-daily", int(env("AI_DAILY_LIMIT", "300")), 86400)
     head = {"Authorization": f"Bearer {env('AI_API_KEY')}"} if env("AI_API_KEY") else {}
+    content = [{"type": "text", "text": user}, {"type": "image_url", "image_url": {"url": f"data:image/webp;base64,{image}"}}] if image else user
     try:
         async with httpx.AsyncClient(timeout=40) as c:
-            r = await c.post(env("AI_BASE_URL").rstrip("/") + "/chat/completions", headers=head, json={"model": env("AI_MODEL"), "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]})
+            r = await c.post(env("AI_BASE_URL").rstrip("/") + "/chat/completions", headers=head, json={"model": env("AI_MODEL"), "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}]})
             r.raise_for_status()
-            return r.json()["choices"][0]["message"]["content"].strip()
+            data = r.json()
+            out = data["choices"][0]["message"]["content"].strip()
+            tokens = (data.get("usage") or {}).get("total_tokens")
+            track(True, tokens if isinstance(tokens, int) else 0)
+            return out
     except (httpx.HTTPError, KeyError, IndexError, ValueError, AttributeError):
+        track(False)
         return None
 
 async def public_index() -> list[dict]:

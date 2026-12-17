@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { API, box, call, reason } from '@/features/admin/api';
+import { MessageAnalysis } from '@/features/admin/AiTools';
 
 type Data = { published: number; drafts: number; views: number; unread: number; top: string[]; fixes: string[]; links: string[]; similar: string[]; emptyCategories: string[]; postsByMonth: Record<string, number>; messagesByMonth: Record<string, number>; messagesByLocale: Record<string, number>; advice?: string };
 const pairs = (o: Record<string, number>) => Object.entries(o).map(([k, v]) => `${k}: ${v}`);
@@ -29,6 +30,7 @@ export default function InsightsPage() {
       <button style={box} disabled={busy} onClick={() => load(false)}>রিপোর্ট তৈরি করুন</button>
       <button style={box} disabled={busy} onClick={() => load(true)}>AI পরামর্শসহ</button>
       {(busy || note) && <p role="status">{busy ? 'হিসাব চলছে…' : note}</p>}
+      <MessageAnalysis />
       {data && (
         <>
           <p>প্রকাশিত {data.published}, ড্রাফট {data.drafts}, মোট ভিউ {data.views}, না-পড়া মেসেজ {data.unread}</p>

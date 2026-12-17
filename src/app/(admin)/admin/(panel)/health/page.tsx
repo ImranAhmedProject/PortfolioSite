@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { call } from '@/features/admin/api';
 import { uploadImage } from '@/features/admin/media';
 import { getAuthClient } from '@/lib/firebase/client';
+import { AiStatus, ImageAlt } from '@/features/admin/AiTools';
 import { Automation } from '@/features/admin/Automation';
 
 const API = process.env.NEXT_PUBLIC_AI_API_URL;
@@ -13,6 +14,7 @@ const kb = (n: number) => `${Math.round(n / 1024)} KB`;
 export default function HealthPage() {
   const [audit, setAudit] = useState<Audit>();
   const [img, setImg] = useState<Img>();
+  const [file, setFile] = useState<File>();
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');
   const [note, setNote] = useState('');
@@ -42,7 +44,8 @@ export default function HealthPage() {
       )}
 
       <h2>ছবি অপটিমাইজ (WebP)</h2>
-      <input style={box} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} aria-label="ছবি বাছুন" onChange={(e) => { const f = e.target.files?.[0]; if (f) void run(async () => setImg({ ...(await call<Img>('image', f, f.type)), name: f.name.replace(/\.\w+$/, '') })); }} />
+      <input style={box} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} aria-label="ছবি বাছুন" onChange={(e) => { const f = e.target.files?.[0]; if (f) setFile(f);
+            if (f) void run(async () => setImg({ ...(await call<Img>('image', f, f.type)), name: f.name.replace(/\.\w+$/, '') })); }} />
       {img && (
         <p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -57,6 +60,11 @@ export default function HealthPage() {
           })}>Media Library-তে সেভ</button>
         </p>
       )}
+
+      {file && img && <ImageAlt file={file} />}
+
+      <h2>AI স্ট্যাটাস</h2>
+      <AiStatus />
 
       <Automation />
 

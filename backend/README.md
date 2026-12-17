@@ -26,9 +26,10 @@ Proxy-র পেছনে (Render ইত্যাদি) আসল visitor IP �
 GitHub Secrets-এ `SMTP_HOST`, `SMTP_PORT` (SSL, 465), `SMTP_USER`, `SMTP_PASSWORD`, `REPORT_TO` দিন।
 
 ## চেকলিস্ট ও টেস্ট
-- [x] FastAPI ও admin যাচাই, ভিজিটর সহকারী (পেজ পড়ে), সব admin পেজে AI (ফিল্ডে বসানো যায়), ইনসাইট ও CSV, SEO/লিংক অডিট, WebP/AVIF ও Media Library-তে সেভ, semantic search, automation, দৈনিক ও email রিপোর্ট, CI, Docker
-- [ ] বাকি: GA4, chat থেকে কাজ চালানো, admin থেকে সময়সূচি বদল, ছবি দেখে AI alt/ক্যাটাগরি, duplicate ছবি খোঁজা, সাপ্তাহিক ও মাসিক আলাদা রিপোর্ট, AI ব্যবহার গোনা, structured logging
-- আংশিক: Messages-এ AI হাতে চালাতে হয়; semantic search শুধু সহকারীতে; অডিটে Open Graph ও structured data দেখা হয় না; project analytics নেই
-- পাস: typecheck, lint, 325 JS, 18 Python, build (Google Fonts বাদে)
-- যাচাই হয়নি: আসল AI, Firebase login, GitHub token, SMTP, বাইরের লিংক
-- লাগবে: AI provider, Firebase API key ও project ID, backend hosting, GitHub token
+- [x] FastAPI ও admin যাচাই, ভিজিটর সহকারী (পেজ পড়ে), সব admin পেজে AI (ফিল্ডে বসানো যায়), ইনসাইট ও CSV, মেসেজ বিশ্লেষণ, SEO/লিংক/Open Graph/structured data অডিট, WebP/AVIF, ছবির AI alt, Media Library-তে সেভ, semantic search, automation, দৈনিক ও email রিপোর্ট, AI ব্যবহার গণনা, লগিং, CI, Docker
+- [ ] বাকি: GA4, chat থেকে কাজ চালানো, admin থেকে সময়সূচি বদল, duplicate ছবি খোঁজা, আলাদা সাপ্তাহিক ও মাসিক রিপোর্ট
+- আংশিক: semantic search শুধু সহকারীতে (সাইটের সার্চে নয়); project analytics নেই; AI ব্যবহারের গণনা সার্ভার রিস্টার্টে শূন্য হয়
+- গোপনীয়তা: মেসেজ বিশ্লেষণে বিষয় ও লেখা (নাম/ইমেইল ছাড়া) এবং ছবির alt-এ ছবির ছোট প্রিভিউ AI প্রদানকারীর কাছে যায়, শুধু আপনি বাটন চাপলে
+- পাস: typecheck, lint, 325 JS, 26 Python, build (Google Fonts বাদে)
+- যাচাই হয়নি: আসল AI, Firebase login, GitHub token, SMTP, বাইরের লিংক (শুধু github.com আংশিক দেখা হয়েছে), মেসেজ বিশ্লেষণ ও ছবির alt (আসল প্রদানকারী দিয়ে)
+- লাগবে: AI provider (ছবির alt-এর জন্য vision মডেল), Firebase API key ও project ID, backend hosting, GitHub token

@@ -19,6 +19,6 @@ def test_rejects_non_image():
     with pytest.raises(HTTPException):
         tools.optimize(b"<svg/>")
 
-@pytest.mark.parametrize("path", ["audit", "image", "ask"])
+@pytest.mark.parametrize("path", ["audit", "image", "image/alt", "ask", "messages/analyze"])
 def test_admin_only(path):
     assert TestClient(main.app).post(f"/api/admin/{path}", json={"question": "hello"}).status_code == 401
