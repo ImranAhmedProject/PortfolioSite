@@ -1,0 +1,11 @@
+.root { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: var(--z-popover); display: grid; justify-items: end; gap: .6rem; }
+.root button { font: inherit; cursor: pointer; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text); padding: .4rem .8rem; }
+.root .fab { width: 3.25rem; height: 3.25rem; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.panel { width: min(22rem, calc(100vw - 2rem)); height: min(30rem, 70dvh); display: flex; flex-direction: column; background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--radius-m); box-shadow: var(--shadow-lg); }
+.panel header, .row { display: flex; justify-content: space-between; gap: .5rem; padding: .7rem; }
+.log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: .5rem; padding: 0 .7rem; }
+.me, .bot { padding: .5rem .7rem; border-radius: var(--radius-s); white-space: pre-wrap; overflow-wrap: anywhere; }
+.me { align-self: flex-end; background: var(--accent-soft); }
+.bot { background: var(--surface-3); }
+.bot a { display: block; color: var(--accent); }
+.row input { flex: 1; min-width: 0; font: inherit; font-size: 1rem; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-s); padding: .4rem .6rem; }

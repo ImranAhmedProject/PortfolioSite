@@ -12,6 +12,7 @@ import { getMessages } from '@/i18n';
 import { isLocale } from '@/i18n/locales';
 import { getSettings } from '@/lib/firestore/public';
 import { jsonLdString, personLd, websiteLd } from '@/lib/seo/jsonld';
+import { Assistant } from '@/components/assistant/Assistant';
 import { BrandedPanel } from '@/components/layout/BrandedPanel';
 import { IntroLoader } from '@/components/layout/IntroLoader';
 import { LocaleProvider } from '@/components/layout/LocaleProvider';
@@ -81,6 +82,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
               <main id="main" tabIndex={-1}>{children}</main>
               <SiteFooter locale={locale} messages={m} settings={settings} />
               <CommandPalette />
+              <Assistant locale={locale} />
             </>
           )}
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString([personLd(locale), websiteLd(locale, description)]) }} />
