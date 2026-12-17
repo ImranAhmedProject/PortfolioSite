@@ -6,7 +6,7 @@ c = TestClient(main.app)
 
 def setup_function():
     main.hits.clear()
-    main.cache.update(at=time.time(), items=[{"type": "projects", "slug": "quran", "title": "Al Quran", "text": "PWA"}])
+    main.cache.update(at=time.time(), items=[{"type": "projects", "slug": "quran", "title": {"bn": "আল কুরআন", "en": "Al Quran"}, "text": "PWA"}])
 
 def test_health():
     assert c.get("/health").json()["ok"]
@@ -20,6 +20,10 @@ def test_chat_with_mock_ai(monkeypatch):
     async def fake(*_): return "hi"
     monkeypatch.setattr(main, "ask_ai", fake)
     assert c.post("/api/chat", json={"message": "quran"}).json()["answer"] == "hi"
+
+def test_bangla_search():
+    r = c.post("/api/chat", json={"message": "কুরআন"}).json()
+    assert r["links"][0] == {"title": "আল কুরআন", "href": "/bn/projects/quran"}
 
 def test_limits():
     assert c.post("/api/chat", json={"message": "x" * 501}).status_code == 422

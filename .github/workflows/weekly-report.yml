@@ -1,0 +1,18 @@
+name: Weekly site report
+on:
+  schedule: [{ cron: '0 3 * * 1' }]
+  workflow_dispatch:
+jobs:
+  report:
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r backend/requirements.txt
+      - run: set -o pipefail; cd backend && python -m app.report | tee ../report.md
+        env: { SITE_URL: '${{ vars.SITE_URL }}' }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: site-report, path: report.md }

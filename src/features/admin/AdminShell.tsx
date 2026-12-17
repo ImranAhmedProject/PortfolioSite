@@ -23,6 +23,7 @@ const NAV: NavItem[] = [
   { href: '/admin/messages', icon: 'inbox', en: 'Messages', bn: 'বার্তা' },
   { href: '/admin/seo', icon: 'globe', en: 'SEO', bn: 'এসইও' },
   { href: '/admin/ai', icon: 'globe', en: 'AI Assistant', bn: 'এআই সহকারী' },
+  { href: '/admin/health', icon: 'chart', en: 'Site Health', bn: 'সাইট হেলথ' },
   { href: '/admin/settings', icon: 'settings', en: 'Website settings', bn: 'ওয়েবসাইট সেটিংস' },
   { href: '/admin/theme', icon: 'palette', en: 'Theme', bn: 'থিম' },
   { href: '/admin/analytics', icon: 'chart', en: 'Analytics', bn: 'অ্যানালিটিক্স' },
