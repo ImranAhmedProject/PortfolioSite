@@ -3,7 +3,7 @@ from html.parser import HTMLParser
 from collections import defaultdict, deque
 from typing import Annotated, Literal
 import httpx
-from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -137,6 +137,8 @@ async def semantic(q: str, items: list[dict]) -> list[dict]:
     """Embedding search when AI_EMBED_MODEL is set; [] means use keyword search."""
     model, base = env("AI_EMBED_MODEL"), env("AI_BASE_URL")
     if not (model and base and items): return []
+    try: limit("embed-daily", int(env("EMBED_DAILY_LIMIT", "1000")), 86400)
+    except HTTPException: return []
     texts = [f"{pick(i['title'])} {i['text']}"[:600] for i in items]
     new = [q] + [t for t in texts if t not in vectors]
     head = {"Authorization": f"Bearer {env('AI_API_KEY')}"} if env("AI_API_KEY") else {}
@@ -151,6 +153,9 @@ async def semantic(q: str, items: list[dict]) -> list[dict]:
         return [i for i, _ in ranked[:5]]
     except (httpx.HTTPError, KeyError, IndexError, ValueError):
         return []
+
+def link(i: dict, lang: str) -> dict:
+    return {"title": pick(i["title"], lang), "href": f"/{lang}{i['path']}" if i["type"] == "page" else f"/{lang}/{i['type']}/{i['slug']}"}
 
 class Chat(BaseModel):
     message: str = Field(min_length=1, max_length=500)
@@ -168,7 +173,7 @@ async def chat(body: Chat, request: Request):
     lang = "bn" if re.search("[\u0980-\u09ff]", body.message) else body.locale
     items = await public_index()
     found = await semantic(body.message, PAGES + items) or find(body.message, PAGES + items) or items[:3]
-    links = [{"title": pick(i["title"], lang), "href": f"/{lang}{i['path']}" if i["type"] == "page" else f"/{lang}/{i['type']}/{i['slug']}"} for i in found]
+    links = [link(i, lang) for i in found]
     context = "\n".join(f"- [{i['type']}] {pick(i['title'], lang)}: {i['text'][:300]}" for i in items[:40])
     path = body.path if re.fullmatch(PUBLIC_PATH, body.path) else ""
     current, about, services = await asyncio.gather(*(page_text(p if ai_ready() else "") for p in (path, f"/{lang}/about", f"/{lang}/services")))
@@ -178,6 +183,14 @@ async def chat(body: Chat, request: Request):
         earlier + body.message)
     fallback = "এই লিংকগুলো দেখতে পারেন:" if lang == "bn" else "These pages may help:"
     return {"answer": (answer or fallback)[:2000], "links": links, "ai": answer is not None}
+
+@app.get("/api/search")
+async def search(request: Request, q: str = Query(..., min_length=3, max_length=200), locale: Literal["bn", "en"] = "bn"):
+    """Meaning-based matches for the site search box. Empty (and free) unless embeddings are configured."""
+    if not (env("AI_EMBED_MODEL") and env("AI_BASE_URL")): return {"links": [], "semantic": False}
+    limit(f"search:{request.client.host if request.client else '?'}", 20, 60)
+    found = await semantic(q, PAGES + await public_index())
+    return {"links": [link(i, locale) for i in found], "semantic": True}
 
 async def require_admin(authorization: str = "") -> None:
     token = authorization.removeprefix("Bearer ").strip()

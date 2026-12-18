@@ -21,3 +21,9 @@ Thumbs.db
 # Raw footage downloads stay out of the repository (see public/nature/README.md)
 public/nature/source/*
 !public/nature/source/.gitkeep
+
+# Python (backend/)
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/

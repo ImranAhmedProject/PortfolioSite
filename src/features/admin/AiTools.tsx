@@ -63,3 +63,23 @@ export function MessageAnalysis() {
     </section>
   );
 }
+
+export function DuplicateCheck({ file }: { file: File }) {
+  const [res, setRes] = useState<{ checked: number; total: number; matches: { name: string; url: string; distance: number }[] }>();
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function run() {
+    setBusy(true);
+    setNote('');
+    try { setRes(await call('image/duplicates', file, file.type)); } catch (e) { setNote(reason(e)); }
+    setBusy(false);
+  }
+  return (
+    <>
+      <button style={box} disabled={busy} onClick={run}>{busy ? 'খুঁজছে…' : 'লাইব্রেরিতে ডুপ্লিকেট খুঁজুন'}</button>
+      {note && <p role="alert">{note}</p>}
+      {res && <p>{res.total}টির মধ্যে {res.checked}টি ছবি মেলানো হয়েছে।{res.checked < res.total && ' আবার চাপলে বাকিগুলো দেখা হবে।'}{!res.matches.length && ' মিল পাওয়া যায়নি।'}</p>}
+      {res?.matches.map((m) => <p key={m.url}><a href={m.url} target="_blank" rel="noreferrer">{m.name}</a> ({m.distance === 0 ? 'হুবহু এক' : 'প্রায় একই'})</p>)}
+    </>
+  );
+}

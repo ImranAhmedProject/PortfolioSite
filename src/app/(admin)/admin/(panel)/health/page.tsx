@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { call } from '@/features/admin/api';
 import { uploadImage } from '@/features/admin/media';
 import { getAuthClient } from '@/lib/firebase/client';
-import { AiStatus, ImageAlt } from '@/features/admin/AiTools';
+import { AiStatus, DuplicateCheck, ImageAlt } from '@/features/admin/AiTools';
 import { Automation } from '@/features/admin/Automation';
 
 const API = process.env.NEXT_PUBLIC_AI_API_URL;
@@ -17,6 +17,7 @@ export default function HealthPage() {
   const [file, setFile] = useState<File>();
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');
+  const [action, setAction] = useState<'audit' | 'report' | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -61,7 +62,7 @@ export default function HealthPage() {
         </p>
       )}
 
-      {file && img && <ImageAlt file={file} />}
+      {file && img && <><DuplicateCheck file={file} /><ImageAlt file={file} /></>}
 
       <h2>AI স্ট্যাটাস</h2>
       <AiStatus />
@@ -70,8 +71,18 @@ export default function HealthPage() {
 
       <h2>Admin সহকারী</h2>
       <textarea style={box} rows={3} maxLength={1000} value={question} placeholder="যেমন: কোন সমস্যাগুলো আগে ঠিক করব?" onChange={(e) => setQuestion(e.target.value)} />
-      <button style={box} disabled={busy || question.trim().length < 3} onClick={() => run(async () => setAnswer((await call<{ result: string }>('ask', JSON.stringify({ question }))).result))}>জিজ্ঞেস করুন</button>
+      <button style={box} disabled={busy || question.trim().length < 3} onClick={() => run(async () => { const r = await call<{ result: string; action: 'audit' | 'report' | null }>('ask', JSON.stringify({ question })); setAnswer(r.result); setAction(r.action); })}>জিজ্ঞেস করুন</button>
       {answer && <p style={{ whiteSpace: 'pre-wrap' }}>{answer}</p>}
+      {action && (
+        <button style={box} disabled={busy} onClick={() => {
+          if (!window.confirm(action === 'audit' ? 'অডিট চালাবেন?' : 'রিপোর্ট এখনই চালাবেন? Email সেট থাকলে email যাবে।')) return;
+          void run(async () => {
+            if (action === 'audit') setAudit(await call<Audit>('audit'));
+            else { await call('automation/report-now'); setNote('রিপোর্ট চালু করা হয়েছে।'); }
+            setAction(null);
+          });
+        }}>{action === 'audit' ? 'প্রস্তাবিত কাজ: অডিট চালান' : 'প্রস্তাবিত কাজ: রিপোর্ট চালান'}</button>
+      )}
     </div>
   );
 }

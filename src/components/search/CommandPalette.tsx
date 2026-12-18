@@ -15,6 +15,7 @@ export interface SearchIndex {
 }
 interface Entry { key: string; group: 'pages' | 'projects' | 'articles'; title: string; hint: string; href: string; haystack: { title: string; subtitle: string; keywords: string[] } }
 const RECENT_KEY = 'imran-portfolio-recent-searches';
+const API = process.env.NEXT_PUBLIC_AI_API_URL;
 
 function readRecent(): string[] {
   try {
@@ -37,6 +38,8 @@ export function CommandPalette() {
   const [index, setIndex] = useState<SearchIndex | null>(null);
   const [failed, setFailed] = useState(false);
   const [recent, setRecent] = useState<string[]>([]);
+  const [smart, setSmart] = useState<{ q: string; items: Entry[] }>({ q: '', items: [] });
+  const smartOff = useRef(false);
   const uid = useId();
   const listId = `${uid}-list`;
 
@@ -66,6 +69,26 @@ export function CommandPalette() {
     };
   }, [open]);
 
+  // meaning-based extras from the Python API; stays silent unless it is configured with embeddings
+  useEffect(() => {
+    const q = query.trim();
+    if (!API || smartOff.current || q.length < 3) return;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(`${API}/api/search?${new URLSearchParams({ q, locale })}`, { signal: ctrl.signal })
+        .then((r) => (r.ok ? (r.json() as Promise<{ links: { title: string; href: string }[]; semantic: boolean }>) : Promise.reject(new Error(String(r.status)))))
+        .then((d) => {
+          if (!d.semantic) smartOff.current = true;
+          setSmart({ q, items: d.links.map((l): Entry => ({ key: `ai-${l.href}`, group: l.href.includes('/projects/') ? 'projects' : l.href.includes('/blog/') ? 'articles' : 'pages', title: l.title, hint: 'AI', href: l.href, haystack: { title: l.title, subtitle: '', keywords: [] } })) });
+        })
+        .catch(() => undefined);
+    }, 450);
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [query, locale]);
+
   // load the (small, cached) index the first time the palette is used
   const loadIndex = () => {
     if (index || failed) return;
@@ -89,7 +112,8 @@ export function CommandPalette() {
     return [...pages, ...projects, ...posts];
   }, [index, locale, m]);
 
-  const results = useMemo(() => (query.trim() ? rank(query, entries, (e) => e.haystack, 12) : entries.filter((e) => e.group !== 'articles').slice(0, 9)), [entries, query]);
+  const local = useMemo(() => (query.trim() ? rank(query, entries, (e) => e.haystack, 12) : entries.filter((e) => e.group !== 'articles').slice(0, 9)), [entries, query]);
+  const results = useMemo(() => (smart.q === query.trim() ? [...local, ...smart.items.filter((s) => !local.some((r) => r.href === s.href))] : local), [local, smart, query]);
   const current = results[Math.min(active, results.length - 1)];
 
   const go = (e: Entry) => {

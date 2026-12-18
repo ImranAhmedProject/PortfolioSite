@@ -1,6 +1,11 @@
 import asyncio
+import base64
+import pathlib
+import io
 import json
 import httpx
+import pytest
+from PIL import Image, ImageOps
 import logging
 from fastapi.testclient import TestClient
 from app import main, extras, report, tools
@@ -72,3 +77,81 @@ def test_ask_ai_against_fake_provider(monkeypatch):
 
 def test_http_client_logs_are_quiet():
     assert logging.getLogger("httpx").getEffectiveLevel() >= logging.WARNING
+
+WORKFLOW = pathlib.Path(__file__).parents[2] / ".github/workflows/site-report.yml"
+
+def test_set_schedule_rewrites_only_cron_lines():
+    yml = "on:\n  schedule:\n    - cron: '0 3 * * *'\n  workflow_dispatch:\njobs: {}\n"
+    out = extras.set_schedule(yml, ["weekly", "monthly"])
+    assert "'15 3 * * 1'" in out and "'30 3 1 * *'" in out and "'0 3 * * *'" not in out
+    assert out.endswith("workflow_dispatch:\njobs: {}\n")
+    with pytest.raises(ValueError):
+        extras.set_schedule("on: {}\n", ["daily"])
+    assert "'0 3 * * *'" in extras.set_schedule(WORKFLOW.read_text(), ["daily"])
+
+def test_schedule_endpoint_commits_only_cron_lines(monkeypatch):
+    sent = {}
+    async def fake_admin(_): return None
+    async def fake_gh(method, path, area="actions", **kw):
+        if method == "GET": return {"content": base64.b64encode(WORKFLOW.read_bytes()).decode(), "sha": "abc"}
+        sent.update(kw["json"])
+        return {}
+    monkeypatch.setattr(extras, "require_admin", fake_admin)
+    monkeypatch.setattr(extras, "gh", fake_gh)
+    r = TestClient(main.app).post("/api/admin/automation/schedule", json={"kinds": ["weekly"]})
+    assert r.status_code == 200 and r.json()["kinds"] == ["weekly"] and sent["sha"] == "abc"
+    new = base64.b64decode(sent["content"]).decode()
+    assert "'15 3 * * 1'" in new and "'0 3 * * *'" not in new and "SMTP_HOST" in new
+
+def test_report_kinds():
+    assert report.kind_of("15 3 * * 1") == "weekly" and report.kind_of("") == "manual"
+    assert not report.should_send("daily", {"issues": [{"problem": "Missing canonical URL"}]})
+    assert report.should_send("daily", {"issues": [{"problem": "HTTP: 500"}]}) and report.should_send("monthly", {"issues": []})
+
+def test_assistant_can_only_propose_known_actions():
+    assert tools.split_action("Sure.\nACTION: audit") == ("Sure.", "audit")
+    assert tools.split_action("Hi\nACTION: rm -rf") == ("Hi", None)
+
+def test_new_admin_routes_need_login():
+    c = TestClient(main.app)
+    assert c.get("/api/admin/automation/schedule").status_code == 401
+    assert c.post("/api/admin/automation/schedule", json={"kinds": ["daily"]}).status_code == 401
+    assert c.post("/api/admin/automation/report-now").status_code == 401
+
+def test_project_stats():
+    d = extras.summarize([], [], [], [{"id": "p", "status": "published", "name": {"en": "Maze"}, "featured": True, "technologies": ["JS"], "description": {"en": "d"}}])
+    assert d["projects"] == {"published": 1, "drafts": 0, "featured": 1} and d["projectFixes"] == ["Maze: missing thumbnail, screenshots"]
+
+def test_semantic_search_endpoint(monkeypatch):
+    def handler(request):
+        texts = json.loads(request.content)["input"]
+        vec = lambda t: [1.0, 0.0] if ("forecast" in t.lower() or "weather" in t.lower()) else [0.0, 1.0]
+        return httpx.Response(200, json={"data": [{"embedding": vec(t)} for t in texts]})
+    real = httpx.AsyncClient
+    monkeypatch.setattr(main.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    c = TestClient(main.app)
+    main.hits.clear(); main.vectors.clear()
+    main.cache.update(at=main.time.time(), items=[{"type": "projects", "slug": "quran", "title": "Quran", "text": "reader"}, {"type": "projects", "slug": "weather", "title": "Weather", "text": "app"}])
+    assert c.get("/api/search?q=forecast").json() == {"links": [], "semantic": False}
+    monkeypatch.setenv("AI_BASE_URL", "http://fake/v1")
+    monkeypatch.setenv("AI_EMBED_MODEL", "e")
+    r = c.get("/api/search?q=forecast&locale=en").json()
+    assert r["semantic"] and r["links"][0]["href"] == "/en/projects/weather"
+    assert c.get("/api/search?q=ab").status_code == 422
+
+def test_duplicate_finder(monkeypatch):
+    def png(img):
+        out = io.BytesIO(); img.save(out, "PNG"); return out.getvalue()
+    a = Image.linear_gradient("L").rotate(90)
+    files = {"/a.png": png(a), "/b.png": png(ImageOps.mirror(a))}
+    real = httpx.AsyncClient
+    monkeypatch.setattr(tools.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(lambda r: httpx.Response(200, content=files[r.url.path])), **kw))
+    async def yes(_): return None
+    async def fake_docs(c, name, auth): return [{"name": "a.png", "url": "https://img.test/a.png"}, {"name": "b.png", "url": "https://img.test/b.png"}]
+    async def public(_): return True
+    monkeypatch.setattr(tools, "require_admin", yes)
+    monkeypatch.setattr(tools, "docs", fake_docs)
+    monkeypatch.setattr(tools, "is_public", public)
+    tools.hashes.clear(); main.hits.clear()
+    r = TestClient(main.app).post("/api/admin/image/duplicates", content=png(a.resize((60, 50)))).json()
+    assert [m["name"] for m in r["matches"]] == ["a.png"] and r["checked"] == 2

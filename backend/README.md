@@ -19,17 +19,18 @@ Proxy-র পেছনে (Render ইত্যাদি) আসল visitor IP �
 
 ## সাইট হেলথ, ছবি, অটোমেশন
 - Admin → সাইট হেলথ: অডিট, WebP অপটিমাইজ, সহকারী। `SITE_URL` আসল ডোমেইন হতে হবে।
-- দৈনিক রিপোর্ট: GitHub → Settings → Variables-এ `SITE_URL` দিন। ইতিহাস ও re-run Actions ট্যাবে।
+- রিপোর্ট (`site-report.yml`): GitHub → Settings → Variables-এ `SITE_URL` দিন। সময়সূচি (দৈনিক/সাপ্তাহিক/মাসিক) Admin → সাইট হেলথ → অটোমেশন থেকে বদলানো যায়; টোকেনে Actions ও Contents দুটোতেই read/write লাগবে। দৈনিক রিপোর্ট শুধু সাইটে সমস্যা হলে email করে, সাপ্তাহিক ও মাসিক সবসময় করে। পুরনো `weekly-report.yml` রেপোতে থাকলে মুছে দিন।
 - Docker: রুট থেকে `docker compose up --build`।
 
 ## Email রিপোর্ট (ঐচ্ছিক)
 GitHub Secrets-এ `SMTP_HOST`, `SMTP_PORT` (SSL, 465), `SMTP_USER`, `SMTP_PASSWORD`, `REPORT_TO` দিন।
 
 ## চেকলিস্ট ও টেস্ট
-- [x] FastAPI ও admin যাচাই, ভিজিটর সহকারী (পেজ পড়ে), সব admin পেজে AI (ফিল্ডে বসানো যায়), ইনসাইট ও CSV, মেসেজ বিশ্লেষণ, SEO/লিংক/Open Graph/structured data অডিট, WebP/AVIF, ছবির AI alt, Media Library-তে সেভ, semantic search, automation, দৈনিক ও email রিপোর্ট, AI ব্যবহার গণনা, লগিং, CI, Docker
-- [ ] বাকি: GA4, chat থেকে কাজ চালানো, admin থেকে সময়সূচি বদল, duplicate ছবি খোঁজা, আলাদা সাপ্তাহিক ও মাসিক রিপোর্ট
-- আংশিক: semantic search শুধু সহকারীতে (সাইটের সার্চে নয়); project analytics নেই; AI ব্যবহারের গণনা সার্ভার রিস্টার্টে শূন্য হয়
-- গোপনীয়তা: মেসেজ বিশ্লেষণে বিষয় ও লেখা (নাম/ইমেইল ছাড়া) এবং ছবির alt-এ ছবির ছোট প্রিভিউ AI প্রদানকারীর কাছে যায়, শুধু আপনি বাটন চাপলে
-- পাস: typecheck, lint, 325 JS, 26 Python, build (Google Fonts বাদে)
-- যাচাই হয়নি: আসল AI, Firebase login, GitHub token, SMTP, বাইরের লিংক (শুধু github.com আংশিক দেখা হয়েছে), মেসেজ বিশ্লেষণ ও ছবির alt (আসল প্রদানকারী দিয়ে)
-- লাগবে: AI provider (ছবির alt-এর জন্য vision মডেল), Firebase API key ও project ID, backend hosting, GitHub token
+- [x] FastAPI ও admin যাচাই, ভিজিটর সহকারী (পেজ পড়ে), সব admin পেজে AI (ফিল্ডে বসানো যায়), ইনসাইট ও CSV, প্রজেক্ট স্ট্যাটস, মেসেজ বিশ্লেষণ, SEO/লিংক/Open Graph/structured data অডিট, WebP/AVIF, ছবির AI alt, ডুপ্লিকেট ছবি খোঁজা, Media Library-তে সেভ, semantic search (সহকারী ও Ctrl+K), automation, দৈনিক/সাপ্তাহিক/মাসিক রিপোর্ট ও email, admin থেকে সময়সূচি বদল, সহকারীর প্রস্তাবিত কাজ নিশ্চিত করে চালানো, AI ব্যবহার গণনা, লগিং, CI, Docker
+- [ ] বাকি: GA4 (সাইটে GA4 স্ক্রিপ্টই নেই; আগে সেটা যোগ করার সিদ্ধান্ত লাগবে)
+- আংশিক: প্রজেক্ট স্ট্যাটস মানে কনটেন্টের ঘাটতি ও সংখ্যা, ভিজিট নয়; সহকারী শুধু অডিট ও রিপোর্ট চালানোর প্রস্তাব দিতে পারে; সহকারীর অ্যানিমেশন সাদামাটা; AI ব্যবহারের গণনা সার্ভার রিস্টার্টে শূন্য হয়; ডুপ্লিকেট খোঁজা প্রতিবার ৪০টি নতুন ছবি মেলায়
+- semantic search চালু করতে `AI_EMBED_MODEL` দিন; না দিলে Ctrl+K সার্চ আগের মতোই থাকে
+- গোপনীয়তা: মেসেজ বিশ্লেষণে বিষয় ও লেখা (নাম/ইমেইল ছাড়া) এবং ছবির alt-এ ছবির ছোট প্রিভিউ AI প্রদানকারীর কাছে যায়, শুধু আপনি বাটন চাপলে। ডুপ্লিকেট খোঁজায় ছবি AI-তে যায় না
+- পাস: typecheck, lint, 325 JS, 34 Python, build (Google Fonts বাদে)
+- যাচাই হয়নি: আসল AI, Firebase login, GitHub token (সময়সূচির কমিটসহ), SMTP, বাইরের লিংক (শুধু github.com আংশিক), মেসেজ বিশ্লেষণ, ছবির alt, আর ব্রাউজারে Ctrl+K semantic search ও ডুপ্লিকেট খোঁজা
+- লাগবে: AI provider (alt-এর জন্য vision, semantic-এর জন্য embeddings মডেল), Firebase API key ও project ID, backend hosting, GitHub token

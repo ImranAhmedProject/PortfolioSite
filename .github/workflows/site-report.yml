@@ -1,6 +1,7 @@
-name: Daily site report
+name: Site report
 on:
-  schedule: [{ cron: '0 3 * * *' }]
+  schedule:
+    - cron: '0 3 * * *'
   workflow_dispatch:
 jobs:
   report:
@@ -14,6 +15,7 @@ jobs:
       - run: set -o pipefail; cd backend && python -m app.report | tee ../report.md
         env:
           SITE_URL: ${{ vars.SITE_URL }}
+          SCHEDULE: ${{ github.event.schedule }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
