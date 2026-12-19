@@ -2,7 +2,7 @@
 ## চালানো
     cd backend
     python -m venv .venv && . .venv/bin/activate
-    pip install -r requirements.txt pytest
+    pip install -r requirements-dev.txt
     cp .env.example .env    # মান বসান
     uvicorn app.main:app --reload --env-file .env
     pytest
