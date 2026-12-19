@@ -154,6 +154,13 @@ async def semantic(q: str, items: list[dict]) -> list[dict]:
     except (httpx.HTTPError, KeyError, IndexError, ValueError):
         return []
 
+def merge(*groups: list, n: int = 5) -> list:
+    """Exact keyword matches first, then meaning-based ones, without repeats."""
+    out: list = []
+    for g in groups:
+        out += [i for i in g if not any(i is o for o in out)]
+    return out[:n]
+
 def link(i: dict, lang: str) -> dict:
     return {"title": pick(i["title"], lang), "href": f"/{lang}{i['path']}" if i["type"] == "page" else f"/{lang}/{i['type']}/{i['slug']}"}
 
@@ -172,7 +179,9 @@ async def chat(body: Chat, request: Request):
     limit(f"ip:{request.client.host if request.client else '?'}", 10, 60)
     lang = "bn" if re.search("[\u0980-\u09ff]", body.message) else body.locale
     items = await public_index()
-    found = await semantic(body.message, PAGES + items) or find(body.message, PAGES + items) or items[:3]
+    pool = PAGES + items
+    hits = find(body.message, pool)
+    found = merge(hits[:2], await semantic(body.message, pool), hits) or items[:3]
     links = [link(i, lang) for i in found]
     context = "\n".join(f"- [{i['type']}] {pick(i['title'], lang)}: {i['text'][:300]}" for i in items[:40])
     path = body.path if re.fullmatch(PUBLIC_PATH, body.path) else ""

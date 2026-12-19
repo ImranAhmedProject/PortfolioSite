@@ -155,3 +155,17 @@ def test_duplicate_finder(monkeypatch):
     tools.hashes.clear(); main.hits.clear()
     r = TestClient(main.app).post("/api/admin/image/duplicates", content=png(a.resize((60, 50)))).json()
     assert [m["name"] for m in r["matches"]] == ["a.png"] and r["checked"] == 2
+
+def test_chat_keeps_exact_matches_first_when_semantic_is_on(monkeypatch):
+    def handler(request):
+        texts = json.loads(request.content)["input"]
+        return httpx.Response(200, json={"data": [{"embedding": [0.0, 1.0] if t == texts[0] else [1.0, 0.0]} for t in texts]})
+    real = httpx.AsyncClient
+    monkeypatch.setattr(main.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    monkeypatch.setenv("AI_BASE_URL", "http://fake/v1")
+    monkeypatch.setenv("AI_EMBED_MODEL", "e")
+    monkeypatch.delenv("AI_MODEL", raising=False)
+    main.hits.clear(); main.vectors.clear()
+    main.cache.update(at=main.time.time(), items=[{"type": "projects", "slug": f"p{n}", "title": f"Project {n}", "text": "x"} for n in range(6)] + [{"type": "projects", "slug": "quran", "title": "Quran", "text": "reader"}])
+    r = TestClient(main.app).post("/api/chat", json={"message": "quran", "locale": "en"}).json()
+    assert r["links"][0]["href"] == "/en/projects/quran" and len(r["links"]) == 5

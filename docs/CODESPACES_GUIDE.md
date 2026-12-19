@@ -121,7 +121,7 @@ deactivate
 cd ..
 ```
 
-শেষে `34 passed` আসা উচিত।
+শেষে `35 passed` আসা উচিত।
 
 ## ৬. commit ও push
 
